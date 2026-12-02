@@ -70,8 +70,7 @@ export const books = [
     title: "Add a New Book",
     subtitle: "Import from PDF",
     author: "",
-    image:
-      "https://litkicks.com/wp-content/uploads/2013/05/torocovers1.jpg",
+    image: null, // the card shows an empty cover slot
     files: [], // placeholder for future upload
   },
 ];
