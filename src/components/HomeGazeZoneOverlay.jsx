@@ -2,12 +2,14 @@ export default function HomeGazeZoneOverlay({
   isLeft,
   isCenter,
   isRight,
+  leftZoneRef,
+  rightZoneRef,
   centerZoneRef,
   centerZoneStyle
 }) {
   return (
     <div className="gaze-zone-overlay overlay-home">
-      <div className={`zone left-zone${isLeft ? " active" : ""}`} />
+      <div ref={leftZoneRef} className={`zone left-zone${isLeft ? " active" : ""}`} />
 
       <div
         ref={centerZoneRef}
@@ -24,7 +26,7 @@ export default function HomeGazeZoneOverlay({
         }
       />
 
-      <div className={`zone right-zone${isRight ? " active" : ""}`} />
+      <div ref={rightZoneRef} className={`zone right-zone${isRight ? " active" : ""}`} />
     </div>
   );
 }

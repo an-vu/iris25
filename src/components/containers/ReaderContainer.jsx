@@ -1,9 +1,10 @@
 // src/components/containers/ReaderContainer.jsx
 import { useRef, useCallback } from "react";
 import ReaderView from "./ReaderView.jsx";
+import ReaderGazeZoneOverlay from "../ReaderGazeZoneOverlay.jsx";
 import GazeControls from "../buttons/GazeControls.jsx";
 import { useIrisContext } from "../../iris/IrisManager.jsx";
-import { useReaderGazeZones } from "../../iris/hooks/useReaderGazeZones.js";
+import { useGazeZones } from "../../iris/hooks/useGazeZones.js";
 import { useReaderGazeActions } from "../../iris/hooks/useReaderGazeActions.js";
 
 // Tunable knobs for easing/scrolling behavior.
@@ -12,7 +13,6 @@ const SCROLL_STEP = 200;
 export default function ReaderContainer({
   filePath,
   zoomPluginInstance,
-  renderOverlay,
   renderControls,
 }) {
   const scrollContainerRef = useRef(null);
@@ -20,26 +20,16 @@ export default function ReaderContainer({
     up: useRef(null),
     down: useRef(null),
   };
+  const topZoneRef = useRef(null);
+  const bottomZoneRef = useRef(null);
   const { irisEnabled, hasCalibrated } = useIrisContext();
 
+  // The PDF viewer scrolls inside .rpv-core__inner-pages, so scroll that element directly.
+  // (Browsers ignore wheel events created in code, so dispatching one never moved the page.)
   const scrollViewer = useCallback((offset) => {
     const host = scrollContainerRef.current;
     if (!host) return;
-    const target =
-      host.querySelector(".rpv-core__inner-pages") ||
-      host.querySelector(".rpv-core__pages") ||
-      host;
-    if (!target) return;
-    const wheelSupported = typeof WheelEvent === "function";
-    if (wheelSupported) {
-      const evt = new WheelEvent("wheel", {
-        deltaY: offset,
-        bubbles: true,
-        cancelable: true,
-      });
-      target.dispatchEvent(evt);
-      return;
-    }
+    const target = host.querySelector(".rpv-core__inner-pages") || host;
     target.scrollBy({ top: offset, behavior: "smooth" });
   }, []);
 
@@ -51,15 +41,14 @@ export default function ReaderContainer({
     scrollViewer(SCROLL_STEP);
   }, [scrollViewer]);
 
-  // Gaze zones (top/bottom)
-  const { isTop, isBottom, zone } = useReaderGazeZones({
+  // Gaze zones: the top-right and bottom-right boxes the overlay draws around the scroll buttons
+  const zone = useGazeZones({
     enabled: irisEnabled && hasCalibrated,
+    zoneRefs: { top: topZoneRef, bottom: bottomZoneRef },
     dwellMs: 450,
-    // position zones in the top-right and bottom-right; ratios handled via overlay CSS
-    topRatio: 0.25,
-    bottomRatio: 0.75,
-    deadZoneRatio: 0,
   });
+  const isTop = zone === "top";
+  const isBottom = zone === "bottom";
 
   // Gaze-driven scroll actions with repeat
   useReaderGazeActions({
@@ -94,7 +83,12 @@ export default function ReaderContainer({
 
   return (
     <>
-      {typeof renderOverlay === "function" ? renderOverlay({ isTop, isBottom }) : null}
+      <ReaderGazeZoneOverlay
+        isTop={isTop}
+        isBottom={isBottom}
+        topRef={topZoneRef}
+        bottomRef={bottomZoneRef}
+      />
       <div className="reader-container">
         {/* Reader View */}
         <ReaderView

@@ -7,7 +7,6 @@ import {
   ReaderContainer,
   ReaderTitle,
   ZoomScaleObserver,
-  ReaderGazeZoneOverlay,
   ReaderScrollButtons,
 } from "../components";
 import { useChapterNavigation } from "../hooks/useChapterNavigation.js";
@@ -63,9 +62,6 @@ export default function Reader() {
       <ReaderContainer
         filePath={currentFile}
         zoomPluginInstance={zoomPluginInstance}
-        renderOverlay={({ isTop, isBottom }) => (
-          <ReaderGazeZoneOverlay isTop={isTop} isBottom={isBottom} />
-        )}
         renderControls={({ onScrollUp, onScrollDown, isTop, isBottom }) => (
           <ReaderScrollButtons
             onScrollUp={onScrollUp}

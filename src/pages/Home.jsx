@@ -1,10 +1,12 @@
+import { useRef } from "react";
+
 import { books } from "../data/books.js";
 
 import HomeGazeZoneOverlay from "../components/HomeGazeZoneOverlay.jsx";
 import HomeMasterContainer from "../components/HomeMasterContainer.jsx";
 
 import { useIrisContext } from "../iris/IrisManager.jsx";
-import { useHomeGazeZones } from "../iris/hooks/useHomeGazeZones.js";
+import { useGazeZones } from "../iris/hooks/useGazeZones.js";
 import { useHomeNavigation } from "../iris/hooks/useHomeNavigation.js";
 import { useHomeBackground } from "../iris/hooks/useHomeBackground.js";
 import { useCenterReadZone } from "../iris/hooks/useCenterReadZone.js";
@@ -33,14 +35,17 @@ export default function Home() {
 
   const { irisEnabled, hasCalibrated } = useIrisContext();
 
-  // Gaze zone detection
-  const { zone, isLeft, isCenter, isRight } = useHomeGazeZones({
+  // Gaze zone detection: each zone triggers inside the box the overlay draws
+  const leftZoneRef = useRef(null);
+  const rightZoneRef = useRef(null);
+  const zone = useGazeZones({
     enabled: irisEnabled && hasCalibrated,
-    centerRect,
-    leftRatio: 0.25,
-    rightRatio: 0.75,
+    zoneRefs: { center: centerZoneRef, left: leftZoneRef, right: rightZoneRef },
     dwellMs: 450,
   });
+  const isLeft = zone === "left";
+  const isCenter = zone === "center";
+  const isRight = zone === "right";
 
   // Gaze-triggered actions
   useHomeGazeActions({
@@ -63,6 +68,8 @@ export default function Home() {
         isLeft={isLeft}
         isCenter={isCenter}
         isRight={isRight}
+        leftZoneRef={leftZoneRef}
+        rightZoneRef={rightZoneRef}
         centerZoneRef={centerZoneRef}
         centerZoneStyle={centerZoneStyle}
       />
